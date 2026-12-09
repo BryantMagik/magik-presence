@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+<rect width="1024" height="1024" fill="#16191F"/>
+<path d="M860 92 Q876 148 932 164 Q876 180 860 236 Q844 180 788 164 Q844 148 860 92Z" fill="#DEA584" opacity="0.55"/>
+<text x="512" y="456" text-anchor="middle" dominant-baseline="central" font-family="Segoe UI" font-weight="700" font-size="460" letter-spacing="-8" fill="#DEA584">RS</text>
+<rect y="912" width="1024" height="112" fill="#DEA584"/>
+</svg>

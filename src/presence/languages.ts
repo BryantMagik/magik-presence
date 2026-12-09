@@ -18,6 +18,14 @@ const ICONOS: Record<string, LanguageIcon> = {
   markdown: { key: 'markdown', nombre: 'Markdown' },
   lua: { key: 'lua', nombre: 'Lua' },
   luau: { key: 'lua', nombre: 'Lua' },
+  rust: { key: 'rust', nombre: 'Rust' },
+  sql: { key: 'sql', nombre: 'SQL' },
+  yaml: { key: 'yaml', nombre: 'YAML' },
+  toml: { key: 'yaml', nombre: 'TOML' },
+  shellscript: { key: 'terminal', nombre: 'Bash' },
+  powershell: { key: 'terminal', nombre: 'PowerShell' },
+  dockerfile: { key: 'docker', nombre: 'Docker' },
+  dockercompose: { key: 'docker', nombre: 'Docker Compose' },
 };
 
 export const ICONO_GENERICO: LanguageIcon = { key: 'codigo', nombre: 'Visual Studio Code' };

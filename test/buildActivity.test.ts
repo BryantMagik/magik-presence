@@ -57,7 +57,7 @@ test('tsx usa react', () => {
   assert.equal(iconForLanguage('typescriptreact').key, 'react');
   assert.equal(iconForLanguage('javascriptreact').key, 'react');
   assert.equal(iconForLanguage('luau').key, 'lua');
-  assert.equal(iconForLanguage('rust').key, 'codigo');
+  assert.equal(iconForLanguage('go').key, 'codigo');
   assert.equal(iconForLanguage(undefined).key, 'codigo');
 });
 
@@ -128,4 +128,20 @@ test('un archivo fuera del proyecto oculto no se oculta', () => {
     ['as-del-hielo'],
   );
   assert.equal(a.details, 'Editando main.ts');
+});
+
+test('iconos de los lenguajes añadidos', () => {
+  const esperado: Record<string, [string, string]> = {
+    rust: ['rust', 'Rust'],
+    sql: ['sql', 'SQL'],
+    yaml: ['yaml', 'YAML'],
+    toml: ['yaml', 'TOML'],
+    shellscript: ['terminal', 'Bash'],
+    powershell: ['terminal', 'PowerShell'],
+    dockerfile: ['docker', 'Docker'],
+    dockercompose: ['docker', 'Docker Compose'],
+  };
+  for (const [id, [key, nombre]] of Object.entries(esperado)) {
+    assert.deepEqual(iconForLanguage(id), { key, nombre }, id);
+  }
 });

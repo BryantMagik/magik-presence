@@ -22,12 +22,19 @@ No tiene dependencias en ejecución: habla directamente con la app de Discord de
 | `json` | JSON |
 | `markdown` | Markdown |
 | `lua` | Lua / Luau |
+| `rust` | Rust |
+| `sql` | SQL |
+| `yaml` | YAML / TOML |
+| `terminal` | Bash / PowerShell |
+| `docker` | Dockerfile / Docker Compose |
 | `codigo` | Cualquier otro lenguaje o sin archivo abierto |
 | `editando` | Icono pequeño: editando |
 | `depurando` | Icono pequeño: depurando |
 | `inactivo` | Icono pequeño: inactivo |
 
 Discord puede tardar unos minutos en mostrar los iconos recién subidos.
+
+Los iconos ya están hechos en `iconos/png/`. Sus fuentes SVG están en `iconos/svg/` y se regeneran con `node iconos/generar.mjs` (necesita Chrome). Puedes verlos todos en `iconos/vista-previa.html`.
 
 ## 2. Compilar e instalar
 
