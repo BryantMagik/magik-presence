@@ -92,3 +92,40 @@ test('trunca textos largos', () => {
   const b = buildActivity({ ...base, projectName: 'p'.repeat(200) }, []);
   assert.equal(b.state?.length, 128);
 });
+
+test('oculto si se abre la carpeta padre', () => {
+  const a = buildActivity(
+    {
+      ...base,
+      filePath: 'F:\\MagikProjects\\as-del-hielo\\src\\main.ts',
+      projectPath: 'F:\\MagikProjects',
+      projectName: 'MagikProjects',
+    },
+    ['as-del-hielo'],
+  );
+  assert.equal(a.details, 'Editando un archivo');
+  assert.equal(a.state, 'Proyecto privado');
+  assert.ok(!JSON.stringify(a).includes('main.ts'));
+});
+
+test('oculto si se abre una subcarpeta del proyecto', () => {
+  assert.equal(isHiddenProject('F:\\MagikProjects\\as-del-hielo\\src', ['as-del-hielo']), true);
+  assert.equal(isHiddenProject('F:\\MagikProjects\\as-del-hielo\\src', ['F:\\MagikProjects\\as-del-hielo']), true);
+});
+
+test('oculto con archivo suelto sin proyecto', () => {
+  const a = buildActivity(
+    { ...base, filePath: 'F:\\MagikProjects\\as-del-hielo\\notas.md', projectPath: undefined, projectName: undefined },
+    ['as-del-hielo'],
+  );
+  assert.equal(a.details, 'Editando un archivo');
+  assert.equal(a.state, 'Proyecto privado');
+});
+
+test('un archivo fuera del proyecto oculto no se oculta', () => {
+  const a = buildActivity(
+    { ...base, filePath: 'F:\\MagikProjects\\magikrail\\main.ts', projectPath: 'F:\\MagikProjects\\magikrail', projectName: 'magikrail' },
+    ['as-del-hielo'],
+  );
+  assert.equal(a.details, 'Editando main.ts');
+});

@@ -186,3 +186,16 @@ test('stop no deja reintentos pendientes', async () => {
     await srv.kill();
   }
 });
+
+test('reintenta si Discord no responde al saludo', async () => {
+  const path = pipeName();
+  const srv = await startServer(path, () => {});
+  const client = new DiscordClient('abc', { pipePaths: [path], retryMs: 50, handshakeTimeoutMs: 100 });
+  client.start();
+  try {
+    await waitUntil(() => srv.handshakes >= 2);
+  } finally {
+    client.stop();
+    await srv.kill();
+  }
+});

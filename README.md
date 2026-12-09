@@ -42,11 +42,11 @@ Recarga VS Code y pon tu Client ID en los ajustes.
 ## Ajustes
 
 - `magikPresence.clientId`: el Client ID de tu aplicación de Discord.
-- `magikPresence.proyectosOcultos`: proyectos que se muestran como «Proyecto privado», sin nombre de archivo. Acepta el nombre de la carpeta (`mi-proyecto`) o la ruta completa.
+- `magikPresence.proyectosOcultos`: proyectos que se muestran como «Proyecto privado», sin nombre de archivo. Acepta el nombre de la carpeta (`mi-proyecto`) o la ruta completa. También oculta sus subcarpetas, aunque abras la carpeta padre.
 
 ## Comando
 
-- **Magik Presence: Pausar / Reanudar**: deja de mostrar tu actividad. También se activa al pulsar el indicador de la barra de estado.
+- **Magik Presence: Pausar / Reanudar**: deja de mostrar tu actividad en todas las ventanas de VS Code. La pausa se mantiene aunque reinicies VS Code. También se activa al pulsar el indicador de la barra de estado.
 
 ## Añadir un lenguaje
 

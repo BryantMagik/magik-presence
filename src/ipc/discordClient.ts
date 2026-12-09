@@ -7,6 +7,7 @@ export type ClientStatus = 'conectado' | 'desconectado';
 export interface DiscordClientOptions {
   pipePaths?: string[];
   retryMs?: number;
+  handshakeTimeoutMs?: number;
 }
 
 function defaultPipePaths(): string[] {
@@ -32,6 +33,7 @@ function tryConnect(path: string): Promise<net.Socket | null> {
 export class DiscordClient {
   private readonly pipePaths: string[];
   private readonly retryMs: number;
+  private readonly handshakeTimeoutMs: number;
   private socket?: net.Socket;
   private retryTimer?: NodeJS.Timeout;
   private activity: Activity | null = null;
@@ -44,6 +46,7 @@ export class DiscordClient {
   constructor(private readonly clientId: string, opts: DiscordClientOptions = {}) {
     this.pipePaths = opts.pipePaths ?? defaultPipePaths();
     this.retryMs = opts.retryMs ?? 15_000;
+    this.handshakeTimeoutMs = opts.handshakeTimeoutMs ?? 10_000;
   }
 
   start(): void {
@@ -102,7 +105,12 @@ export class DiscordClient {
       buf = decoded.rest;
       for (const frame of decoded.frames) this.handle(sock, frame);
     });
+    // Si Discord no responde al saludo, se cierra y se reintenta.
+    const handshakeTimer = setTimeout(() => {
+      if (!this.ready) sock.destroy();
+    }, this.handshakeTimeoutMs);
     sock.on('close', () => {
+      clearTimeout(handshakeTimer);
       if (this.socket !== sock) return;
       this.socket = undefined;
       this.ready = false;

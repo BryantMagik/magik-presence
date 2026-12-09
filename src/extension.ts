@@ -4,17 +4,20 @@ import { DiscordClient, type ClientStatus } from './ipc/discordClient.js';
 import { buildActivity } from './presence/buildActivity.js';
 import { IdleTracker } from './presence/idle.js';
 import { throttle } from './presence/throttle.js';
+import { SharedState } from './presence/sharedState.js';
 import type { EditorState } from './presence/types.js';
 
 const SECCION = 'magikPresence';
 const CMD_PAUSA = 'magikPresence.alternarPausa';
-const ULTIMA_VENTANA = 'magikPresence.ultimaVentana';
 
-type Editor = Pick<EditorState, 'fileName' | 'languageId' | 'projectPath' | 'projectName'>;
+type Editor = Pick<EditorState, 'fileName' | 'filePath' | 'languageId' | 'projectPath' | 'projectName'>;
 
 export function activate(context: vscode.ExtensionContext): void {
   const startTimestamp = Date.now();
-  let paused = false;
+  // Pausa y última ventana con foco, compartidas entre ventanas y entre reinicios.
+  const shared = new SharedState(context.globalStorageUri.fsPath);
+  let sentByMe = false;
+  let unfocusTimer: NodeJS.Timeout | undefined;
   let client: DiscordClient | undefined;
   let status: ClientStatus = 'desconectado';
   let current: Editor = {};
@@ -24,8 +27,7 @@ export function activate(context: vscode.ExtensionContext): void {
   const hidden = () => config().get<string[]>('proyectosOcultos') ?? [];
 
   // Manda la ventana con foco; si ninguna lo tiene, la última que lo tuvo (para marcar «Inactivo»).
-  const canSend = () =>
-    vscode.window.state.focused || context.globalState.get<number>(ULTIMA_VENTANA) === process.pid;
+  const canSend = () => vscode.window.state.focused || shared.lastWindow === process.pid;
 
   const projectOf = (uri?: vscode.Uri): Editor => {
     const folder = (uri && vscode.workspace.getWorkspaceFolder(uri)) ?? vscode.workspace.workspaceFolders?.[0];
@@ -43,13 +45,22 @@ export function activate(context: vscode.ExtensionContext): void {
     if (doc.uri.scheme !== 'file' && doc.uri.scheme !== 'untitled') return;
     current = {
       fileName: path.basename(doc.fileName),
+      filePath: doc.uri.scheme === 'file' ? doc.uri.fsPath : undefined,
       languageId: doc.languageId,
       ...projectOf(doc.uri),
     };
   };
 
   const sender = throttle(() => {
-    if (paused || !client || !canSend()) return;
+    if (!client) return;
+    if (shared.paused || !canSend()) {
+      // Esta ventana deja de mandar: borra lo que publicó para no dejar un estado viejo en Discord.
+      if (sentByMe) {
+        client.setActivity(null);
+        sentByMe = false;
+      }
+      return;
+    }
     client.setActivity(
       buildActivity(
         {
@@ -61,9 +72,15 @@ export function activate(context: vscode.ExtensionContext): void {
         hidden(),
       ),
     );
+    sentByMe = true;
   }, 5_000);
 
-  const idle = new IdleTracker(300_000, () => sender.call());
+  // window.state.active cubre también la terminal, el scroll y la lectura.
+  const idle = new IdleTracker(
+    300_000,
+    () => sender.call(),
+    () => vscode.window.state.focused && vscode.window.state.active,
+  );
 
   const bar = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Left);
   bar.tooltip = 'Magik Presence';
@@ -78,7 +95,7 @@ export function activate(context: vscode.ExtensionContext): void {
       return;
     }
     bar.command = CMD_PAUSA;
-    if (paused) bar.text = '$(debug-pause) Discord en pausa';
+    if (shared.paused) bar.text = '$(debug-pause) Discord en pausa';
     else if (status === 'conectado') bar.text = '$(plug) Discord';
     else bar.text = '$(debug-disconnect) Discord cerrado';
   };
@@ -86,6 +103,7 @@ export function activate(context: vscode.ExtensionContext): void {
   const startClient = () => {
     client?.stop();
     client = undefined;
+    sentByMe = false;
     status = 'desconectado';
     const id = clientId();
     if (id) {
@@ -103,17 +121,28 @@ export function activate(context: vscode.ExtensionContext): void {
   };
 
   const markFocused = () => {
-    void context.globalState.update(ULTIMA_VENTANA, process.pid);
+    shared.lastWindow = process.pid;
   };
 
   context.subscriptions.push(
     bar,
-    { dispose: () => { client?.stop(); idle.dispose(); sender.dispose(); } },
+    {
+      dispose: () => {
+        client?.stop();
+        idle.dispose();
+        sender.dispose();
+        clearTimeout(unfocusTimer);
+      },
+    },
 
     vscode.commands.registerCommand(CMD_PAUSA, () => {
-      paused = !paused;
-      if (paused) client?.setActivity(null);
-      else sender.call();
+      shared.paused = !shared.paused;
+      if (shared.paused) {
+        client?.setActivity(null);
+        sentByMe = false;
+      } else {
+        sender.call();
+      }
       updateBar();
     }),
 
@@ -125,16 +154,25 @@ export function activate(context: vscode.ExtensionContext): void {
 
     vscode.workspace.onDidChangeTextDocument((e) => {
       // Solo el documento activo: los paneles de salida cambian solos y no son actividad.
-      if (e.document === vscode.window.activeTextEditor?.document) idle.touch();
+      const doc = e.document;
+      if (doc !== vscode.window.activeTextEditor?.document) return;
+      if (doc.uri.scheme === 'file' || doc.uri.scheme === 'untitled') idle.touch();
     }),
 
     vscode.window.onDidChangeTextEditorSelection(() => idle.touch()),
 
     vscode.window.onDidChangeWindowState((e) => {
-      if (!e.focused) return;
+      clearTimeout(unfocusTimer);
+      if (!e.focused) {
+        // Si otra ventana de VS Code toma el foco, esta debe borrar su estado. Se espera un
+        // momento para que la otra ventana haya guardado que ahora es la última.
+        unfocusTimer = setTimeout(() => sender.call(), 1_000);
+        return;
+      }
+      if (e.active) idle.touch();
       markFocused();
       readEditor();
-      idle.touch();
+      updateBar();
       sender.call();
     }),
 

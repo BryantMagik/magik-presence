@@ -11,19 +11,24 @@ function normalize(path: string): string {
   return path.toLowerCase().replace(/\\/g, '/').replace(/\/+$/, '');
 }
 
-// Una entrada oculta el proyecto si coincide con su ruta completa o con el nombre de su carpeta.
-export function isHiddenProject(projectPath: string | undefined, hidden: string[]): boolean {
-  if (!projectPath) return false;
-  const full = normalize(projectPath);
-  const folder = full.slice(full.lastIndexOf('/') + 1);
-  return hidden.some((entry) => {
-    const e = normalize(entry);
-    return e !== '' && (e === full || e === folder);
-  });
+// Una ruta está oculta si ella o cualquiera de sus carpetas superiores coincide con una entrada,
+// ya sea por ruta completa o por nombre de carpeta. Así se cubren subcarpetas, la carpeta padre
+// abierta como proyecto y archivos sueltos.
+export function isHiddenProject(path: string | undefined, hidden: string[]): boolean {
+  if (!path) return false;
+  const entries = hidden.map(normalize).filter((e) => e !== '');
+  if (entries.length === 0) return false;
+  const parts = normalize(path).split('/');
+  for (let i = parts.length; i > 0; i--) {
+    const full = parts.slice(0, i).join('/');
+    const folder = parts[i - 1];
+    if (entries.some((e) => e === full || e === folder)) return true;
+  }
+  return false;
 }
 
 export function buildActivity(s: EditorState, hidden: string[]): Activity {
-  const oculto = isHiddenProject(s.projectPath, hidden);
+  const oculto = isHiddenProject(s.filePath, hidden) || isHiddenProject(s.projectPath, hidden);
   const verbo = s.debugging ? 'Depurando' : 'Editando';
 
   let details: string;

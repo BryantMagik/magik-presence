@@ -51,3 +51,16 @@ test('idle: dispose para el temporizador', (t) => {
   mock.timers.tick(300_000);
   assert.deepEqual(calls, []);
 });
+
+test('idle: no se vuelve inactivo si la ventana sigue activa', (t) => {
+  mock.timers.enable({ apis: ['setTimeout'] });
+  let active = true;
+  const calls: boolean[] = [];
+  const tracker = new IdleTracker(300_000, (idle) => calls.push(idle), () => active);
+  t.after(() => { tracker.dispose(); mock.timers.reset(); });
+  mock.timers.tick(300_000);
+  assert.deepEqual(calls, []);
+  active = false;
+  mock.timers.tick(300_000);
+  assert.deepEqual(calls, [true]);
+});

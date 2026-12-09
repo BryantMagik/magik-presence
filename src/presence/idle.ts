@@ -6,6 +6,8 @@ export class IdleTracker {
   constructor(
     private readonly timeoutMs: number,
     private readonly onChange: (idle: boolean) => void,
+    // Si devuelve true al vencer el plazo, se sigue contando como actividad.
+    private readonly isActive: () => boolean = () => false,
   ) {
     this.arm();
   }
@@ -31,6 +33,10 @@ export class IdleTracker {
     clearTimeout(this.timer);
     this.timer = setTimeout(() => {
       this.timer = undefined;
+      if (this.isActive()) {
+        this.arm();
+        return;
+      }
       this._idle = true;
       this.onChange(true);
     }, this.timeoutMs);

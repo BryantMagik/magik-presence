@@ -11,9 +11,10 @@ export interface Activity {
   };
 }
 
-// Lo que está pasando en el editor. fileName es solo el nombre, sin ruta.
+// Lo que está pasando en el editor. fileName es solo el nombre; filePath, la ruta completa.
 export interface EditorState {
   fileName?: string;
+  filePath?: string;
   languageId?: string;
   projectPath?: string;
   projectName?: string;
