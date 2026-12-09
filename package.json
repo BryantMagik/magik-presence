@@ -1,0 +1,27 @@
+{
+  "name": "magik-presence",
+  "displayName": "Magik Presence",
+  "description": "Muestra en Discord lo que haces en VS Code.",
+  "publisher": "magik",
+  "version": "0.1.0",
+  "private": true,
+  "license": "UNLICENSED",
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "main": "./out/src/extension.js",
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "scripts": {
+    "build": "tsc -p .",
+    "test": "pnpm build && node --test \"out/test/**/*.test.js\"",
+    "package": "pnpm build && vsce package --no-dependencies"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "@types/vscode": "~1.90.0",
+    "@vscode/vsce": "^4.1.1",
+    "typescript": "^7.0.2"
+  }
+}
