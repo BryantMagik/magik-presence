@@ -13,6 +13,32 @@
   "activationEvents": [
     "onStartupFinished"
   ],
+  "contributes": {
+    "configuration": {
+      "title": "Magik Presence",
+      "properties": {
+        "magikPresence.clientId": {
+          "type": "string",
+          "default": "",
+          "description": "Client ID de tu aplicación de Discord (discord.com/developers)."
+        },
+        "magikPresence.proyectosOcultos": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "description": "Proyectos que se muestran como «Proyecto privado». Acepta el nombre de la carpeta o la ruta completa."
+        }
+      }
+    },
+    "commands": [
+      {
+        "command": "magikPresence.alternarPausa",
+        "title": "Magik Presence: Pausar / Reanudar"
+      }
+    ]
+  },
   "scripts": {
     "build": "tsc -p .",
     "test": "pnpm build && node --test \"out/test/**/*.test.js\"",
