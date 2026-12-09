@@ -5,14 +5,15 @@
   "publisher": "magik",
   "version": "0.1.0",
   "private": true,
-  "license": "UNLICENSED",
+  "license": "MIT",
   "engines": {
     "vscode": "^1.90.0"
   },
   "main": "./out/src/extension.js",
   "files": [
     "out/src/**",
-    "README.md"
+    "README.md",
+    "LICENSE"
   ],
   "activationEvents": [
     "onStartupFinished"

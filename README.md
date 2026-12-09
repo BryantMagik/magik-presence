@@ -67,3 +67,7 @@ Añade una línea en `src/presence/languages.ts` con el `languageId` de VS Code 
 ```bash
 pnpm test
 ```
+
+## Licencia
+
+El código está bajo licencia MIT (ver `LICENSE`). Los logos de los lenguajes y los glifos de Lucide tienen sus propias licencias, recogidas en `iconos/LICENCIAS.md`.
