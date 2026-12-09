@@ -1,0 +1,94 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { buildActivity, isHiddenProject } from '../src/presence/buildActivity.js';
+import { iconForLanguage } from '../src/presence/languages.js';
+import type { EditorState } from '../src/presence/types.js';
+
+const base: EditorState = {
+  fileName: 'main.ts',
+  languageId: 'typescript',
+  projectPath: 'F:\\MagikProjects\\as-del-hielo',
+  projectName: 'as-del-hielo',
+  debugging: false,
+  idle: false,
+  startTimestamp: 1000,
+};
+
+test('editando normal', () => {
+  const a = buildActivity(base, []);
+  assert.equal(a.details, 'Editando main.ts');
+  assert.equal(a.state, 'En as-del-hielo');
+  assert.deepEqual(a.assets, {
+    large_image: 'typescript',
+    large_text: 'Programando en TypeScript',
+    small_image: 'editando',
+    small_text: 'Editando',
+  });
+  assert.deepEqual(a.timestamps, { start: 1000 });
+});
+
+test('depurando', () => {
+  const a = buildActivity({ ...base, debugging: true }, []);
+  assert.equal(a.details, 'Depurando main.ts');
+  assert.equal(a.assets?.small_image, 'depurando');
+  assert.equal(a.assets?.small_text, 'Depurando');
+});
+
+test('inactivo gana a depurando', () => {
+  const a = buildActivity({ ...base, idle: true, debugging: true }, []);
+  assert.equal(a.details, 'Inactivo');
+  assert.equal(a.assets?.small_image, 'inactivo');
+  assert.equal(a.assets?.small_text, 'Inactivo');
+});
+
+test('sin archivo', () => {
+  const a = buildActivity({ ...base, fileName: undefined, languageId: undefined }, []);
+  assert.equal(a.details, 'Explorando archivos');
+  assert.equal(a.assets?.large_image, 'codigo');
+  assert.equal(a.assets?.large_text, 'Visual Studio Code');
+});
+
+test('sin proyecto', () => {
+  const a = buildActivity({ ...base, projectPath: undefined, projectName: undefined }, []);
+  assert.equal('state' in a, false);
+});
+
+test('tsx usa react', () => {
+  assert.equal(iconForLanguage('typescriptreact').key, 'react');
+  assert.equal(iconForLanguage('javascriptreact').key, 'react');
+  assert.equal(iconForLanguage('luau').key, 'lua');
+  assert.equal(iconForLanguage('rust').key, 'codigo');
+  assert.equal(iconForLanguage(undefined).key, 'codigo');
+});
+
+test('proyecto oculto', () => {
+  const a = buildActivity(base, ['as-del-hielo']);
+  assert.equal(a.details, 'Editando un archivo');
+  assert.equal(a.state, 'Proyecto privado');
+  const json = JSON.stringify(a);
+  assert.ok(!json.includes('main.ts'));
+  assert.ok(!json.includes('as-del-hielo'));
+});
+
+test('proyecto oculto depurando', () => {
+  const a = buildActivity({ ...base, debugging: true }, ['as-del-hielo']);
+  assert.equal(a.details, 'Depurando un archivo');
+});
+
+test('oculto con otra escritura', () => {
+  const p = 'F:\\MagikProjects\\As-Del-Hielo';
+  for (const x of ['F:\\MagikProjects\\as-del-hielo\\', 'f:/magikprojects/as-del-hielo', 'AS-DEL-HIELO']) {
+    assert.equal(isHiddenProject(p, [x]), true, x);
+  }
+  assert.equal(isHiddenProject(p, ['del-hielo']), false);
+  assert.equal(isHiddenProject(p, []), false);
+  assert.equal(isHiddenProject(undefined, ['as-del-hielo']), false);
+});
+
+test('trunca textos largos', () => {
+  const a = buildActivity({ ...base, fileName: 'x'.repeat(200) }, []);
+  assert.equal(a.details?.length, 128);
+  assert.ok(a.details?.endsWith('…'));
+  const b = buildActivity({ ...base, projectName: 'p'.repeat(200) }, []);
+  assert.equal(b.state?.length, 128);
+});

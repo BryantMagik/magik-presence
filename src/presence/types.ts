@@ -10,3 +10,14 @@ export interface Activity {
     small_text?: string;
   };
 }
+
+// Lo que está pasando en el editor. fileName es solo el nombre, sin ruta.
+export interface EditorState {
+  fileName?: string;
+  languageId?: string;
+  projectPath?: string;
+  projectName?: string;
+  debugging: boolean;
+  idle: boolean;
+  startTimestamp: number;
+}
