@@ -14,7 +14,7 @@ fs.mkdirSync(pngDir, { recursive: true });
 const FONDO = '#16191F';
 const S = 1024;
 
-// Glifos de Lucide (https://lucide.dev, licencia ISC), en su caja original de 24x24.
+// Glifos de Lucide (https://lucide.dev, licencia ISC; ver iconos/LICENCIAS.md), en su caja original de 24x24.
 const LUCIDE = {
   code: '<polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/>',
   pencil:
@@ -22,9 +22,6 @@ const LUCIDE = {
   bug:
     '<path d="m8 2 1.88 1.88"/><path d="M14.12 3.88 16 2"/><path d="M9 7.13v-1a3.003 3.003 0 1 1 6 0v1"/><path d="M12 20c-3.3 0-6-2.7-6-6v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3c0 3.3-2.7 6-6 6"/><path d="M12 20v-9"/><path d="M6.53 9C4.6 8.8 3 7.1 3 5"/><path d="M6 13H2"/><path d="M3 21c0-2.1 1.7-3.9 3.8-4"/><path d="M20.97 5c0 2.1-1.6 3.8-3.5 4"/><path d="M22 13h-4"/><path d="M17.2 17c2.1.1 3.8 1.9 3.8 4"/>',
   moon: '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
-  terminal: '<polyline points="4 17 10 11 4 5"/><line x1="12" x2="20" y1="19" y2="19"/>',
-  container:
-    '<path d="M22 7.7c0-.6-.4-1.2-.8-1.5l-6.3-3.9a1.72 1.72 0 0 0-1.7 0l-10.3 6c-.5.2-.9.8-.9 1.4v6.6c0 .5.4 1.2.8 1.5l6.3 3.9a1.72 1.72 0 0 0 1.7 0l10.3-6c.5-.3.9-1 .9-1.5Z"/><path d="M10 21.9V14L2.1 9.1"/><path d="m10 14 11.9-6.9"/><path d="M14 19.8v-8.1"/><path d="M18 17.5V9.4"/>',
 };
 
 function glifo(nombre, color, size, cx, cy, grosor = 2) {
@@ -41,9 +38,30 @@ function destello(color) {
 const BARRA = 112;
 const CENTRO_Y = (S - BARRA) / 2;
 
-function iconoLenguaje({ texto, color, barra = color, glifo: g }) {
+// Logo oficial (Devicon, iconos/logos, licencia MIT: ver iconos/LICENCIAS.md) directamente
+// sobre el fondo. Para que se lean los oscuros: los negros (Rust, Markdown, JSON) se invierten a
+// blanco; en YAML las letras sin color pasan a claras (relleno) y en Bash su gris oscuro se aclara
+// (colores: color original -> nuevo), sin tocar el resto de sus colores.
+const logosDir = path.join(dir, 'logos');
+const LOGO = 560;
+const INVERTIR = '<filter id="invertir"><feColorMatrix type="matrix" values="-1 0 0 0 1 0 -1 0 0 1 0 0 -1 0 1 0 0 0 1 0"/></filter>';
+
+function logo(nombre, { invertir = false, relleno, colores = {} } = {}) {
+  let fuente = fs.readFileSync(path.join(logosDir, `${nombre}.svg`), 'utf8');
+  for (const [de, a] of Object.entries(colores)) fuente = fuente.replaceAll(de, a);
+  const viewBox = fuente.match(/viewBox="([^"]+)"/)[1];
+  const interior = fuente.slice(fuente.indexOf('>') + 1, fuente.lastIndexOf('</svg>'));
+  const lx = S / 2 - LOGO / 2, ly = CENTRO_Y - LOGO / 2;
+  const fill = relleno ? ` fill="${relleno}"` : '';
+  const svg = `<svg x="${lx}" y="${ly}" width="${LOGO}" height="${LOGO}" viewBox="${viewBox}"${fill}>${interior}</svg>`;
+  return invertir ? `${INVERTIR}<g filter="url(#invertir)">${svg}</g>` : svg;
+}
+
+function iconoLenguaje({ texto, color, barra = color, glifo: g, logo: l, ...ajustes }) {
   let centro;
-  if (g) {
+  if (l) {
+    centro = logo(l, ajustes);
+  } else if (g) {
     centro = glifo(g, color, 560, S / 2, CENTRO_Y, 2.2);
   } else {
     const tam = texto.length <= 2 ? 460 : texto.length === 3 ? 350 : 270;
@@ -65,20 +83,21 @@ ${glifo(g, '#FFFFFF', 560, S / 2, S / 2, 2.4)}
 }
 
 export const LENGUAJES = {
-  typescript: { texto: 'TS', color: '#3178C6' },
-  react: { texto: 'TSX', color: '#61DAFB' },
-  javascript: { texto: 'JS', color: '#F7DF1E' },
-  python: { texto: 'PY', color: '#FFD43B', barra: '#3776AB' },
-  html: { texto: 'HTML', color: '#E34F26' },
-  css: { texto: 'CSS', color: '#A86EF0' },
-  json: { texto: '{}', color: '#F5A623' },
-  markdown: { texto: 'MD', color: '#E6E6E6' },
-  lua: { texto: 'LUA', color: '#5B7CFA' },
-  rust: { texto: 'RS', color: '#DEA584' },
+  typescript: { logo: 'typescript', color: '#3178C6' },
+  react: { logo: 'react', color: '#61DAFB' },
+  javascript: { logo: 'javascript', color: '#F7DF1E' },
+  python: { logo: 'python', color: '#FFD43B', barra: '#3776AB' },
+  html: { logo: 'html', color: '#E34F26' },
+  css: { logo: 'css', color: '#1572B6' },
+  json: { logo: 'json', color: '#F5A623', invertir: true },
+  markdown: { logo: 'markdown', color: '#E6E6E6', invertir: true },
+  lua: { logo: 'lua', color: '#5B7CFA' },
+  rust: { logo: 'rust', color: '#DEA584', invertir: true },
   sql: { texto: 'SQL', color: '#E8596F' },
-  yaml: { texto: 'YML', color: '#A3E635' },
-  terminal: { glifo: 'terminal', color: '#4ADE80' },
-  docker: { glifo: 'container', color: '#2496ED' },
+  yaml: { logo: 'yaml', color: '#CB171E', relleno: '#F4F5F7' },
+  bash: { logo: 'bash', color: '#4EAA25', colores: { '#293138': '#5C6B78' } },
+  powershell: { logo: 'powershell', color: '#5391FE' },
+  docker: { logo: 'docker', color: '#2496ED' },
   codigo: { glifo: 'code', color: '#22D3A6' },
 };
 

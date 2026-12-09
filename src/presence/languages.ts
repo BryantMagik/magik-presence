@@ -22,8 +22,8 @@ const ICONOS: Record<string, LanguageIcon> = {
   sql: { key: 'sql', nombre: 'SQL' },
   yaml: { key: 'yaml', nombre: 'YAML' },
   toml: { key: 'yaml', nombre: 'TOML' },
-  shellscript: { key: 'terminal', nombre: 'Bash' },
-  powershell: { key: 'terminal', nombre: 'PowerShell' },
+  shellscript: { key: 'bash', nombre: 'Bash' },
+  powershell: { key: 'powershell', nombre: 'PowerShell' },
   dockerfile: { key: 'docker', nombre: 'Docker' },
   dockercompose: { key: 'docker', nombre: 'Docker Compose' },
 };

@@ -136,8 +136,8 @@ test('iconos de los lenguajes añadidos', () => {
     sql: ['sql', 'SQL'],
     yaml: ['yaml', 'YAML'],
     toml: ['yaml', 'TOML'],
-    shellscript: ['terminal', 'Bash'],
-    powershell: ['terminal', 'PowerShell'],
+    shellscript: ['bash', 'Bash'],
+    powershell: ['powershell', 'PowerShell'],
     dockerfile: ['docker', 'Docker'],
     dockercompose: ['docker', 'Docker Compose'],
   };

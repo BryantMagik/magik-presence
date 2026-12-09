@@ -1,6 +1,6 @@
 # Magik Presence
 
-Extensión de VS Code que muestra en tu estado de Discord lo que estás haciendo: archivo, proyecto, lenguaje, si editas o depuras y cuánto tiempo llevas. Todo en español y con tus propios iconos.
+Extensión de VS Code que muestra en tu estado de Discord lo que estás haciendo: archivo, proyecto, lenguaje, si editas o depuras y cuánto tiempo llevas. Todo en español, con el logo oficial de cada lenguaje.
 
 No tiene dependencias en ejecución: habla directamente con la app de Discord de tu PC por su canal local y no envía nada a ningún otro sitio.
 
@@ -25,7 +25,8 @@ No tiene dependencias en ejecución: habla directamente con la app de Discord de
 | `rust` | Rust |
 | `sql` | SQL |
 | `yaml` | YAML / TOML |
-| `terminal` | Bash / PowerShell |
+| `bash` | Bash |
+| `powershell` | PowerShell |
 | `docker` | Dockerfile / Docker Compose |
 | `codigo` | Cualquier otro lenguaje o sin archivo abierto |
 | `editando` | Icono pequeño: editando |
@@ -34,7 +35,9 @@ No tiene dependencias en ejecución: habla directamente con la app de Discord de
 
 Discord puede tardar unos minutos en mostrar los iconos recién subidos.
 
-Los iconos ya están hechos en `iconos/png/`. Sus fuentes SVG están en `iconos/svg/` y se regeneran con `node iconos/generar.mjs` (necesita Chrome). Puedes verlos todos en `iconos/vista-previa.html`.
+Los iconos ya están hechos en `iconos/png/`. Llevan el logo oficial de cada lenguaje ([Devicon](https://github.com/devicons/devicon), en `iconos/logos/`) sobre el fondo oscuro, con los logos negros aclarados para que se lean; el `sql`, el genérico `codigo` y los de estado son propios, con glifos de [Lucide](https://lucide.dev). Sus fuentes SVG están en `iconos/svg/` y se regeneran con `node iconos/generar.mjs` (necesita Chrome). Puedes verlos todos en `iconos/vista-previa.html`.
+
+Las licencias (MIT de Devicon, ISC de Lucide) y la nota sobre las marcas están en `iconos/LICENCIAS.md`.
 
 ## 2. Compilar e instalar
 
@@ -57,7 +60,7 @@ Recarga VS Code y pon tu Client ID en los ajustes.
 
 ## Añadir un lenguaje
 
-Añade una línea en `src/presence/languages.ts` con el `languageId` de VS Code y el nombre del asset, y sube ese asset a tu aplicación de Discord.
+Añade una línea en `src/presence/languages.ts` con el `languageId` de VS Code y el nombre del asset. Si Devicon tiene su logo, copia su `<nombre>-original.svg` a `iconos/logos/`, añade el lenguaje a `LENGUAJES` en `iconos/generar.mjs` con `logo` y su color, regenera y sube el PNG a tu aplicación de Discord.
 
 ## Desarrollo
 
